@@ -99,7 +99,8 @@ set_global_assignment -name VHDL_FILE ../../audiomatrix_ram_write.vhd
 set_global_assignment -name VHDL_FILE ../../audiomatrix_ram_read.vhd
 set_global_assignment -name VHDL_FILE ../../audiomatrix_ram.vhd
 set_global_assignment -name VHDL_FILE ../../audiomatrix.vhd
-set_global_assignment -name BDF_FILE main_lattice.bdf
+set_global_assignment -name VHDL_FILE ../../audio_router.vhd
+set_global_assignment -name VHDL_FILE ../../main_lattice.vhd
 set_global_assignment -name VHDL_FILE ../../audioclk_triple.vhd
 set_global_assignment -name VHDL_FILE ../../aes50_consts.vhd
 set_global_assignment -name VHDL_FILE ../../tdm_rx.vhd

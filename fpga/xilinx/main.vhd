@@ -1,23 +1,8 @@
---------------------------------------------------------------------------------
--- Copyright (c) 1995-2013 Xilinx, Inc.  All rights reserved.
---------------------------------------------------------------------------------
---   ____  ____ 
---  /   /\/   / 
--- /___/  \  /    Vendor: Xilinx 
--- \   \   \/     Version : 14.7
---  \   \         Application : sch2hdl
---  /   /         Filename : main.vhf
--- /___/   /\     Timestamp : 06/30/2026 12:07:04
--- \   \  /  \ 
---  \___\/\___\ 
---
---Command: sch2hdl -intstyle ise -family spartan3a -flat -suppress -vhdl O:/openx32/fpga/xilinx/main.vhf -w O:/openx32/fpga/xilinx/main.sch
---Design Name: main
---Device: spartan3a
---Purpose:
---    This vhdl netlist is translated from an ECS schematic. It can be 
---    synthesized and simulated, but it should not be modified. 
---
+-- Copyright (c) 1995-2013 Xilinx, Inc. All rights reserved.
+-- OpenX32 Spartan-3A board integration, based on the former main.sch netlist.
+-- This is now the authoritative, maintained top level. main.sch is historical;
+-- do not regenerate this file from it. Keep clock/primitive instance names used
+-- by main.ucf when changing the board integration.
 
 library ieee;
 use ieee.std_logic_1164.ALL;
@@ -180,14 +165,6 @@ architecture BEHAVIORAL of main is
    signal XLXN_225                : std_logic_vector (7 downto 0);
    signal XLXN_226                : std_logic;
    signal XLXN_346                : std_logic;
-   signal XLXN_1898               : std_logic;
-   signal XLXN_2448               : std_logic_vector (7 downto 0);
-   signal XLXN_2449               : std_logic_vector (7 downto 0);
-   signal XLXN_2460               : std_logic;
-   signal XLXN_2995               : std_logic_vector (479 downto 0);
-   signal XLXN_2996               : std_logic_vector (23 downto 0);
-   signal XLXN_2997               : std_logic_vector (7 downto 0);
-   signal XLXN_2998               : std_logic_vector (23 downto 0);
    signal XLXN_3049               : std_logic_vector (23 downto 0);
    signal XLXN_3050               : std_logic_vector (23 downto 0);
    signal XLXN_3051               : std_logic_vector (23 downto 0);
@@ -223,8 +200,6 @@ architecture BEHAVIORAL of main is
    signal XLXN_3488               : std_logic_vector (9 downto 0);
    signal XLXN_3489               : std_logic_vector (19 downto 0);
    signal XLXN_3509               : std_logic;
-   signal XLXN_3661               : std_logic_vector (7 downto 0);
-   signal XLXN_3662               : std_logic_vector (7 downto 0);
    signal XLXN_3795               : std_logic;
    signal XLXN_3796               : std_logic;
    signal XLXN_3858               : std_logic;
@@ -292,25 +267,6 @@ architecture BEHAVIORAL of main is
    end component;
    attribute BOX_TYPE of BUFG : component is "BLACK_BOX";
    
-   component audiomatrix_ram_write
-      port ( clk              : in    std_logic; 
-             o_ram_wr_en      : out   std_logic; 
-             o_ram_write_addr : out   std_logic_vector (7 downto 0); 
-             o_ram_data       : out   std_logic_vector (23 downto 0); 
-             bclk             : in    std_logic; 
-             fsync            : in    std_logic; 
-             input_data       : in    std_logic_vector (479 downto 0));
-   end component;
-   
-   component audiomatrix_ram_read
-      port ( clk             : in    std_logic; 
-             bclk            : in    std_logic; 
-             fsync           : in    std_logic; 
-             ram_data        : in    std_logic_vector (23 downto 0); 
-             channel_idx_out : out   std_logic_vector (7 downto 0); 
-             data_out        : out   std_logic_vector (479 downto 0));
-   end component;
-   
    component ultranet_tx
       port ( bit_clock      : in    std_logic; 
              ch1            : in    std_logic_vector (23 downto 0); 
@@ -342,48 +298,6 @@ architecture BEHAVIORAL of main is
              uart4_in : in    std_logic; 
              card_rdy : in    std_logic; 
              uart_out : out   std_logic);
-   end component;
-   
-   component audiomatrix_routing_ram
-      port ( clk         : in    std_logic; 
-             cfg_wr_en   : in    std_logic; 
-             cfg_wr_addr : in    std_logic_vector (7 downto 0); 
-             cfg_wr_data : in    std_logic_vector (7 downto 0); 
-             read_addr   : out   std_logic_vector (7 downto 0); 
-             channel_idx : in    std_logic_vector (7 downto 0));
-   end component;
-   
-   component audiomatrix_ram
-      port ( clk        : in    std_logic; 
-             wr_en      : in    std_logic; 
-             o_data     : out   std_logic_vector (23 downto 0); 
-             write_addr : in    std_logic_vector (7 downto 0); 
-             i_data     : in    std_logic_vector (23 downto 0); 
-             read_addr  : in    std_logic_vector (7 downto 0));
-   end component;
-   
-   component spi_rx_routing
-      port ( clk           : in    std_logic; 
-             i_spi_ncs     : in    std_logic; 
-             i_spi_clk     : in    std_logic; 
-             i_spi_data    : in    std_logic; 
-             o_cfg_wr_en   : out   std_logic; 
-             o_cfg_wr_addr : out   std_logic_vector (7 downto 0); 
-             o_cfg_wr_data : out   std_logic_vector (7 downto 0));
-   end component;
-   
-   component tdm_multichan_rx
-      port ( bclk     : in    std_logic; 
-             fsync    : in    std_logic; 
-             tdm_in   : in    std_logic_vector (19 downto 0); 
-             data_out : out   std_logic_vector (479 downto 0));
-   end component;
-   
-   component tdm_multichan_tx
-      port ( bclk    : in    std_logic; 
-             fsync   : in    std_logic; 
-             data_in : in    std_logic_vector (479 downto 0); 
-             tdm_out : out   std_logic_vector (19 downto 0));
    end component;
    
    component tdm_demux
@@ -536,14 +450,6 @@ architecture BEHAVIORAL of main is
             downto 0); 
              dbg_o                               : out   std_logic_vector (7 
             downto 0));
-   end component;
-   
-   component config_rxd
-      port ( clk         : in    std_logic; 
-             cfg_wr_en   : in    std_logic; 
-             cfg_wr_addr : in    std_logic_vector (7 downto 0); 
-             cfg_wr_data : in    std_logic_vector (7 downto 0); 
-             config_bits : out   std_logic_vector (7 downto 0));
    end component;
    
    component tdm_ace_demux
@@ -785,14 +691,19 @@ begin
       port map (I=>PLL_OUT,
                 O=>clk_49_152MHz);
    
-   XLXI_580 : audiomatrix_ram_write
-      port map (bclk=>clk_12_288MHz,
-                clk=>clk_24_576MHz,
-                fsync=>tdm_fs,
-                input_data(479 downto 0)=>XLXN_2995(479 downto 0),
-                o_ram_data(23 downto 0)=>XLXN_2996(23 downto 0),
-                o_ram_write_addr(7 downto 0)=>XLXN_2997(7 downto 0),
-                o_ram_wr_en=>XLXN_1898);
+   router : entity work.audio_router
+      generic map (TDM_RECEIVER => 20, TDM_SENDER => 20)
+      port map (clk => clk_24_576MHz,
+                bclk => clk_12_288MHz,
+                fsync => tdm_fs,
+                i_spi_ncs => SPI_nCS0,
+                i_spi_clk => SPI_CLK,
+                i_spi_data => SPI_MOSI,
+                o_spi_data => SPI_MISO,
+                tdm_in => tdm_input,
+                tdm_out => tdm_output,
+                output_data => audio_output,
+                config_bits => config_bits);
    
    XLXI_702 : BUF
       port map (I=>clk_12_288MHz,
@@ -809,14 +720,6 @@ begin
    XLXI_705 : BUF
       port map (I=>tdm_fs,
                 O=>D_FS2);
-   
-   XLXI_711 : audiomatrix_ram_read
-      port map (bclk=>clk_12_288MHz,
-                clk=>clk_24_576MHz,
-                fsync=>tdm_fs,
-                ram_data(23 downto 0)=>XLXN_2998(23 downto 0),
-                channel_idx_out(7 downto 0)=>XLXN_2449(7 downto 0),
-                data_out(479 downto 0)=>audio_output(479 downto 0));
    
    XLXI_733 : ultranet_tx
       port map (bit_clock=>clk_24_576MHz,
@@ -868,35 +771,6 @@ begin
                 uart3_in=>AD1_RX,
                 uart4_in=>CARD_RX,
                 uart_out=>imx25_uart3_rxd);
-   
-   XLXI_769 : audiomatrix_routing_ram
-      port map (cfg_wr_addr(7 downto 0)=>XLXN_3661(7 downto 0),
-                cfg_wr_data(7 downto 0)=>XLXN_3662(7 downto 0),
-                cfg_wr_en=>XLXN_2460,
-                channel_idx(7 downto 0)=>XLXN_2449(7 downto 0),
-                clk=>clk_24_576MHz,
-                read_addr(7 downto 0)=>XLXN_2448(7 downto 0));
-   
-   XLXI_770 : audiomatrix_ram
-      port map (clk=>clk_24_576MHz,
-                i_data(23 downto 0)=>XLXN_2996(23 downto 0),
-                read_addr(7 downto 0)=>XLXN_2448(7 downto 0),
-                write_addr(7 downto 0)=>XLXN_2997(7 downto 0),
-                wr_en=>XLXN_1898,
-                o_data(23 downto 0)=>XLXN_2998(23 downto 0));
-   
-   XLXI_772 : BUF
-      port map (I=>SPI_MOSI,
-                O=>SPI_MISO);
-   
-   XLXI_773 : spi_rx_routing
-      port map (clk=>clk_24_576MHz,
-                i_spi_clk=>SPI_CLK,
-                i_spi_data=>SPI_MOSI,
-                i_spi_ncs=>SPI_nCS0,
-                o_cfg_wr_addr(7 downto 0)=>XLXN_3661(7 downto 0),
-                o_cfg_wr_data(7 downto 0)=>XLXN_3662(7 downto 0),
-                o_cfg_wr_en=>XLXN_2460);
    
    XLXI_774 : BUF
       port map (I=>AUX_AD,
@@ -1001,18 +875,6 @@ begin
    XLXI_975 : BUF
       port map (I=>tdm_output(8),
                 O=>AUX_DA);
-   
-   XLXI_1074 : tdm_multichan_rx
-      port map (bclk=>clk_12_288MHz,
-                fsync=>tdm_fs,
-                tdm_in(19 downto 0)=>tdm_input(19 downto 0),
-                data_out(479 downto 0)=>XLXN_2995(479 downto 0));
-   
-   XLXI_1075 : tdm_multichan_tx
-      port map (bclk=>clk_12_288MHz,
-                data_in(479 downto 0)=>audio_output(479 downto 0),
-                fsync=>tdm_fs,
-                tdm_out(19 downto 0)=>tdm_output(19 downto 0));
    
    XLXI_1097 : tdm_demux
       port map (bclk=>clk_12_288MHz,
@@ -1235,13 +1097,6 @@ begin
    XLXI_1286 : VCC
       port map (P=>XLXN_3509);
    
-   XLXI_1330 : config_rxd
-      port map (cfg_wr_addr(7 downto 0)=>XLXN_3661(7 downto 0),
-                cfg_wr_data(7 downto 0)=>XLXN_3662(7 downto 0),
-                cfg_wr_en=>XLXN_2460,
-                clk=>clk_24_576MHz,
-                config_bits(7 downto 0)=>config_bits(7 downto 0));
-   
    XLXI_1332 : GND
       port map (G=>XLXN_3796);
    
@@ -1407,5 +1262,3 @@ begin
       port map (G=>aes50b_clk_a_tx_out);
    
 end BEHAVIORAL;
-
-

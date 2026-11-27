@@ -223,26 +223,21 @@ Download ISE 14.7 from the Xilinx (AMD) website: https://www.xilinx.com/support/
 2. Start the setup and install the software (the setup will take a loooong time). Between 93% and 95% the installation will hang: go into the taskmanager and kill the software "Webtalk32.exe" and "xwebtalk.exe" several times until the setup finishes (successfully!)
 3. Set the Windows-Environmental-Variable "XILINX_VC_CHECK_NOOP" to "1". Otherwise the software will complain about a non-installed VisualStudio Runtime 2008 even if it is installed correctly
 4. On modern Windows 10/11 ISE 14.7 will not start beyond the Splash-Screen due to the use of "SmartHeap" within the file "libPortability.dll". Download a hotfix from https://github.com/xn--nding-jua/OpenX32/raw/refs/heads/main/files/xilinx_ise_hotfix.zip, extract to C:\Xilinx\ and run the batch-file. The script will replace the 32-bit/64-bit versions of libPortability.dll.
-5. Start ISE 14.7, open the OpenX32 project and compile the logic of the main-schematic.
+5. Start ISE 14.7, open `fpga/xilinx/OpenX32.xise` and compile the `main` entity in `fpga/xilinx/main.vhd`.
 6. On the left side of ISE 14.7 create a configuration file (bitstream)
 7. Copy main.bit to an USB-thumbdrive and load it either with "./fpgaconfig fpga.bit" or with the main-control-software "./omc --X fpga.bit" (Xillinx)
 
-An overview of the current FPGA-project can be found in the PDF-file of the top-schematic here: [View Schematic as PDF](https://github.com/xn--nding-jua/OpenX32/raw/refs/heads/main/Documentation/FPGA.pdf).
+The maintained board top levels are `fpga/xilinx/main.vhd` and `fpga/main_lattice.vhd`. The old schematics and exported schematic PDFs are historical references; do not export them over the maintained VHDL.
 
 #### Sidenode for Lattice-FPGA
 
-As AES50 is based on common 100MBit/s ethernet, we started playing around with audio-over-IP and audio-over-ethernet next to AES50. So there are two project-files for the Lattice FPGA at the moment:
-* fpga\lattice\QuartusPrime\openx32_aes50.qpf
-* fpga\lattice\QuartusPrime\openx32_audio_over_ethernet.qpf
+Open `fpga/lattice/openx32.ldf` in Lattice Diamond and create the bitstream in the "Process" tab. This project compiles the maintained `fpga/main_lattice.vhd` directly; exporting a top level from Quartus is no longer part of the build.
 
-The first project is the regular one using the AES50 implementation of Markus Noll. The second is a first try on implementing the Allen&Heath ACE-Link-protocol right at AES50-PortA as well as a regular UDP-sender so that you can receive audio directly via ethernet from the X32.
+#### Shared audio routing core
 
-As the Lattice Diamond Software has no graphical editor, the toolchain looks like this:
-1. open Quartus Prime Lite in version 24.1 or newer
-2. open the project file fpga\lattice\QuartusPrime\openx32_xxxx.qpf
-3. open the main-schematic -> File -> Export as VHDL -> fpga\main_lattice.vhd
-4. open this file and make sure that the entity is called "main_lattice"
-5. open Lattice Diamond, open the project fpga\lattice\openx32.ldf and create the new bitstream-file in the "Process"-tab
+Both FPGA projects instantiate `fpga/audio_router.vhd`. It integrates the existing SPI receiver, configuration register, TDM receivers/transmitters, routing RAM and audio RAM without changing their state machines or adding pipeline stages. `TDM_RECEIVER` and `TDM_SENDER` select the input/output lane counts; the X32 uses 20 of each. Each lane carries eight 24-bit samples in 32-bit slots. The legacy 8-bit routing address space and 16-bit SPI commands, including the MOSI-to-MISO echo, are unchanged.
+
+The board top supplies the existing phase-related 24.576 MHz matrix clock, 12.288 MHz bit clock and 48 kHz frame sync. Lane-count changes must respect the 8-bit addresses and finish the matrix reader/writer work before the next slot; these are not arbitrary asynchronous streaming interfaces. PLLs, clock buffers, codec initialization, physical pin/channel mapping and AES50/ACE/UltraNet integration remain board-owned in this first extraction. Their timing constraints and clock instance paths are unchanged. FPGA family independence does not imply that a different mixer's clocks, codecs or transport interfaces need no adaptation.
 
 
 ### Step 4: Compiling code for the SHARC DSPs

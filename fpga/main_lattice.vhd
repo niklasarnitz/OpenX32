@@ -13,9 +13,10 @@
 -- refer to the Altera Software License Subscription Agreements 
 -- on the Quartus Prime software download page.
 
--- PROGRAM		"Quartus Prime"
--- VERSION		"Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition"
--- CREATED		"Tue Jun 30 12:16:30 2026"
+-- OpenX32 ECP5 board integration, based on the former Quartus BDF netlist.
+-- This is now the authoritative, maintained top level. The Quartus schematic
+-- is historical; do not regenerate this file from it. Clock/primitive instance
+-- names used by openx32.sdc and openx32.lpf are preserved.
 
 LIBRARY ieee;
 USE ieee.std_logic_1164.all; 
@@ -141,17 +142,6 @@ END main_lattice;
 
 ARCHITECTURE bdf_type OF main_lattice IS 
 
-COMPONENT spi_rx_routing
-	PORT(clk : IN STD_LOGIC;
-		 i_spi_ncs : IN STD_LOGIC;
-		 i_spi_clk : IN STD_LOGIC;
-		 i_spi_data : IN STD_LOGIC;
-		 o_cfg_wr_en : OUT STD_LOGIC;
-		 o_cfg_wr_addr : OUT STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 o_cfg_wr_data : OUT STD_LOGIC_VECTOR(7 DOWNTO 0)
-	);
-END COMPONENT;
-
 COMPONENT reset
 	PORT(clk : IN STD_LOGIC;
 		 o_pripll_rst : OUT STD_LOGIC;
@@ -199,19 +189,6 @@ COMPONENT uart_collector
 		 uart4_in : IN STD_LOGIC;
 		 card_rdy : IN STD_LOGIC;
 		 uart_out : OUT STD_LOGIC
-	);
-END COMPONENT;
-
-COMPONENT audiomatrix_routing_ram
-GENERIC (ADDR_WIDTH : INTEGER;
-			RAM_DEPTH : INTEGER
-			);
-	PORT(clk : IN STD_LOGIC;
-		 cfg_wr_en : IN STD_LOGIC;
-		 cfg_wr_addr : IN STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 cfg_wr_data : IN STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 channel_idx : IN STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 read_addr : OUT STD_LOGIC_VECTOR(7 DOWNTO 0)
 	);
 END COMPONENT;
 
@@ -484,51 +461,6 @@ COMPONENT aes50_clk_ddr
 	);
 END COMPONENT;
 
-COMPONENT audiomatrix_ram_write
-GENERIC (ADDR_WIDTH : INTEGER;
-			DATA_WIDTH : INTEGER;
-			NUM_INPUT_PORTS : INTEGER;
-			TDM_RECEIVER : INTEGER
-			);
-	PORT(clk : IN STD_LOGIC;
-		 bclk : IN STD_LOGIC;
-		 fsync : IN STD_LOGIC;
-		 input_data : IN STD_LOGIC_VECTOR(479 DOWNTO 0);
-		 o_ram_wr_en : OUT STD_LOGIC;
-		 o_ram_data : OUT STD_LOGIC_VECTOR(23 DOWNTO 0);
-		 o_ram_write_addr : OUT STD_LOGIC_VECTOR(7 DOWNTO 0)
-	);
-END COMPONENT;
-
-COMPONENT audiomatrix_ram
-GENERIC (ADDR_WIDTH : INTEGER;
-			DATA_WIDTH : INTEGER;
-			RAM_DEPTH : INTEGER
-			);
-	PORT(clk : IN STD_LOGIC;
-		 wr_en : IN STD_LOGIC;
-		 i_data : IN STD_LOGIC_VECTOR(23 DOWNTO 0);
-		 read_addr : IN STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 write_addr : IN STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 o_data : OUT STD_LOGIC_VECTOR(23 DOWNTO 0)
-	);
-END COMPONENT;
-
-COMPONENT audiomatrix_ram_read
-GENERIC (ADDR_WIDTH : INTEGER;
-			DATA_WIDTH : INTEGER;
-			NUM_OUTPUT_PORTS : INTEGER;
-			TDM_SENDER : INTEGER
-			);
-	PORT(clk : IN STD_LOGIC;
-		 bclk : IN STD_LOGIC;
-		 fsync : IN STD_LOGIC;
-		 ram_data : IN STD_LOGIC_VECTOR(23 DOWNTO 0);
-		 channel_idx_out : OUT STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 data_out : OUT STD_LOGIC_VECTOR(479 DOWNTO 0)
-	);
-END COMPONENT;
-
 COMPONENT aes50_consts
 	PORT(		 aes_clk_ok_counter_reference : OUT STD_LOGIC_VECTOR(19 DOWNTO 0);
 		 debug_out_signal_pulse_len : OUT STD_LOGIC_VECTOR(19 DOWNTO 0);
@@ -597,37 +529,6 @@ COMPONENT aes50_top
 	);
 END COMPONENT;
 
-COMPONENT config_rxd
-	PORT(clk : IN STD_LOGIC;
-		 cfg_wr_en : IN STD_LOGIC;
-		 cfg_wr_addr : IN STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 cfg_wr_data : IN STD_LOGIC_VECTOR(7 DOWNTO 0);
-		 config_bits : OUT STD_LOGIC_VECTOR(7 DOWNTO 0)
-	);
-END COMPONENT;
-
-COMPONENT tdm_multichan_rx
-GENERIC (DATA_WIDTH : INTEGER;
-			TDM_RECEIVER : INTEGER
-			);
-	PORT(bclk : IN STD_LOGIC;
-		 fsync : IN STD_LOGIC;
-		 tdm_in : IN STD_LOGIC_VECTOR(19 DOWNTO 0);
-		 data_out : OUT STD_LOGIC_VECTOR(479 DOWNTO 0)
-	);
-END COMPONENT;
-
-COMPONENT tdm_multichan_tx
-GENERIC (DATA_WIDTH : INTEGER;
-			TDM_RECEIVER : INTEGER
-			);
-	PORT(bclk : IN STD_LOGIC;
-		 fsync : IN STD_LOGIC;
-		 data_in : IN STD_LOGIC_VECTOR(479 DOWNTO 0);
-		 tdm_out : OUT STD_LOGIC_VECTOR(19 DOWNTO 0)
-	);
-END COMPONENT;
-
 COMPONENT lattice_pll
 	PORT(CLKI : IN STD_LOGIC;
 		 RST : IN STD_LOGIC;
@@ -690,10 +591,6 @@ SIGNAL	SYNTHESIZED_WIRE_3 :  STD_LOGIC;
 SIGNAL	SYNTHESIZED_WIRE_4 :  STD_LOGIC;
 SIGNAL	SYNTHESIZED_WIRE_5 :  STD_LOGIC;
 SIGNAL	SYNTHESIZED_WIRE_6 :  STD_LOGIC;
-SIGNAL	SYNTHESIZED_WIRE_101 :  STD_LOGIC;
-SIGNAL	SYNTHESIZED_WIRE_102 :  STD_LOGIC_VECTOR(7 DOWNTO 0);
-SIGNAL	SYNTHESIZED_WIRE_103 :  STD_LOGIC_VECTOR(7 DOWNTO 0);
-SIGNAL	SYNTHESIZED_WIRE_10 :  STD_LOGIC_VECTOR(7 DOWNTO 0);
 SIGNAL	SYNTHESIZED_WIRE_104 :  STD_LOGIC_VECTOR(47 DOWNTO 0);
 SIGNAL	SYNTHESIZED_WIRE_12 :  STD_LOGIC;
 SIGNAL	SYNTHESIZED_WIRE_13 :  STD_LOGIC;
@@ -752,12 +649,6 @@ SIGNAL	SYNTHESIZED_WIRE_66 :  STD_LOGIC_VECTOR(15 DOWNTO 0);
 SIGNAL	SYNTHESIZED_WIRE_67 :  STD_LOGIC_VECTOR(31 DOWNTO 0);
 SIGNAL	SYNTHESIZED_WIRE_69 :  STD_LOGIC_VECTOR(15 DOWNTO 0);
 SIGNAL	SYNTHESIZED_WIRE_70 :  STD_LOGIC;
-SIGNAL	SYNTHESIZED_WIRE_71 :  STD_LOGIC_VECTOR(479 DOWNTO 0);
-SIGNAL	SYNTHESIZED_WIRE_72 :  STD_LOGIC;
-SIGNAL	SYNTHESIZED_WIRE_73 :  STD_LOGIC_VECTOR(23 DOWNTO 0);
-SIGNAL	SYNTHESIZED_WIRE_74 :  STD_LOGIC_VECTOR(7 DOWNTO 0);
-SIGNAL	SYNTHESIZED_WIRE_75 :  STD_LOGIC_VECTOR(7 DOWNTO 0);
-SIGNAL	SYNTHESIZED_WIRE_76 :  STD_LOGIC_VECTOR(23 DOWNTO 0);
 SIGNAL	SYNTHESIZED_WIRE_77 :  STD_LOGIC;
 SIGNAL	SYNTHESIZED_WIRE_78 :  STD_LOGIC;
 SIGNAL	SYNTHESIZED_WIRE_79 :  STD_LOGIC;
@@ -784,7 +675,6 @@ DA_TX <= imx25_uart3_txd;
 AD0_TX <= imx25_uart3_txd;
 AD1_TX <= imx25_uart3_txd;
 CARD_TX <= imx25_uart3_txd;
-SPI_MISO <= SPI_MOSI;
 aes50b_clk_a_tx_out <= '0';
 aes50b_clk_b_tx_out <= '0';
 aes50b_clk_a_tx_en_out <= '0';
@@ -801,14 +691,19 @@ SYNTHESIZED_WIRE_82 <= '0';
 
 
 
-b2v_inst : spi_rx_routing
+router : entity work.audio_router
+GENERIC MAP(TDM_RECEIVER => 20, TDM_SENDER => 20)
 PORT MAP(clk => clk_24_576MHz,
+		 bclk => clk_12_288MHz,
+		 fsync => tdm_fs,
 		 i_spi_ncs => SPI_nCS0,
 		 i_spi_clk => SPI_CLK,
 		 i_spi_data => SPI_MOSI,
-		 o_cfg_wr_en => SYNTHESIZED_WIRE_101,
-		 o_cfg_wr_addr => SYNTHESIZED_WIRE_102,
-		 o_cfg_wr_data => SYNTHESIZED_WIRE_103);
+		 o_spi_data => SPI_MISO,
+		 tdm_in => tdm_input,
+		 tdm_out => tdm_output,
+		 output_data => audio_output(479 DOWNTO 0),
+		 config_bits => open);
 
 
 b2v_inst0 : reset
@@ -858,18 +753,6 @@ PORT MAP(clk_in => clk_16MHz,
 		 uart4_in => CARD_RX,
 		 card_rdy => CARD_RDY,
 		 uart_out => imx25_uart3_rxd);
-
-
-b2v_inst15 : audiomatrix_routing_ram
-GENERIC MAP(ADDR_WIDTH => 8,
-			RAM_DEPTH => 256
-			)
-PORT MAP(clk => clk_24_576MHz,
-		 cfg_wr_en => SYNTHESIZED_WIRE_101,
-		 cfg_wr_addr => SYNTHESIZED_WIRE_102,
-		 cfg_wr_data => SYNTHESIZED_WIRE_103,
-		 channel_idx => SYNTHESIZED_WIRE_10,
-		 read_addr => SYNTHESIZED_WIRE_74);
 
 
 b2v_inst16 : reverse_mac
@@ -1193,48 +1076,6 @@ PORT MAP(refclk => clk_50MHz,
 		 dout(0) => aes50b_phy_clk(0));
 
 
-b2v_inst52 : audiomatrix_ram_write
-GENERIC MAP(ADDR_WIDTH => 8,
-			DATA_WIDTH => 24,
-			NUM_INPUT_PORTS => 160,
-			TDM_RECEIVER => 20
-			)
-PORT MAP(clk => clk_24_576MHz,
-		 bclk => clk_12_288MHz,
-		 fsync => tdm_fs,
-		 input_data => SYNTHESIZED_WIRE_71,
-		 o_ram_wr_en => SYNTHESIZED_WIRE_72,
-		 o_ram_data => SYNTHESIZED_WIRE_73,
-		 o_ram_write_addr => SYNTHESIZED_WIRE_75);
-
-
-b2v_inst53 : audiomatrix_ram
-GENERIC MAP(ADDR_WIDTH => 8,
-			DATA_WIDTH => 24,
-			RAM_DEPTH => 256
-			)
-PORT MAP(clk => clk_24_576MHz,
-		 wr_en => SYNTHESIZED_WIRE_72,
-		 i_data => SYNTHESIZED_WIRE_73,
-		 read_addr => SYNTHESIZED_WIRE_74,
-		 write_addr => SYNTHESIZED_WIRE_75,
-		 o_data => SYNTHESIZED_WIRE_76);
-
-
-b2v_inst54 : audiomatrix_ram_read
-GENERIC MAP(ADDR_WIDTH => 8,
-			DATA_WIDTH => 24,
-			NUM_OUTPUT_PORTS => 160,
-			TDM_SENDER => 20
-			)
-PORT MAP(clk => clk_24_576MHz,
-		 bclk => clk_12_288MHz,
-		 fsync => tdm_fs,
-		 ram_data => SYNTHESIZED_WIRE_76,
-		 channel_idx_out => SYNTHESIZED_WIRE_10,
-		 data_out => audio_output(479 DOWNTO 0));
-
-
 aes50a_tdm_in(5) <= tdm_output(19);
 
 
@@ -1318,41 +1159,12 @@ PORT MAP(clk50_i => clk_50MHz,
 
 
 
-b2v_inst7 : config_rxd
-PORT MAP(clk => clk_24_576MHz,
-		 cfg_wr_en => SYNTHESIZED_WIRE_101,
-		 cfg_wr_addr => SYNTHESIZED_WIRE_102,
-		 cfg_wr_data => SYNTHESIZED_WIRE_103);
 
 
 
 
 
 
-
-
-
-
-
-b2v_inst8 : tdm_multichan_rx
-GENERIC MAP(DATA_WIDTH => 24,
-			TDM_RECEIVER => 20
-			)
-PORT MAP(bclk => clk_12_288MHz,
-		 fsync => tdm_fs,
-		 tdm_in => tdm_input,
-		 data_out => SYNTHESIZED_WIRE_71);
-
-
-
-b2v_inst9 : tdm_multichan_tx
-GENERIC MAP(DATA_WIDTH => 24,
-			TDM_RECEIVER => 20
-			)
-PORT MAP(bclk => clk_12_288MHz,
-		 fsync => tdm_fs,
-		 data_in => audio_output(479 DOWNTO 0),
-		 tdm_out => tdm_output);
 
 
 b2v_inst_aes50_clk : aes50_clk_ddr
